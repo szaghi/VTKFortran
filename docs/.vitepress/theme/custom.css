@@ -1,12 +1,9 @@
 /* VTKFortran · Circuit Moss
    The Sumi family hand (brushed marks, carved seal, AMR ground) with a neon light.
    Night is the primary theme (appearance: 'dark' in config.mts); paper is the light theme. */
-@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --vp-font-family-base: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-  --vtk-font-display: 'Shippori Mincho', 'Hiragino Mincho ProN', serif;
+  --vtk-font-display: var(--sumi-font-display);
   --vp-home-hero-image-background-image: none;
   --vp-home-hero-image-filter: none;
   --vp-c-bg: #f2f5f1;
@@ -85,16 +82,16 @@
 /* the name in capitals, in the display face, as on every Sumi family site */
 .VPHero .name, .VPHero .name .clip {
   font-family: var(--vtk-font-display);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-weight: var(--sumi-font-display-weight);
+  letter-spacing: var(--sumi-font-display-tracking);
   text-transform: uppercase;
   -webkit-text-fill-color: var(--vp-home-hero-name-color);
   background: none;
 }
 .VPNavBarTitle .title {
   font-family: var(--vtk-font-display);
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: var(--sumi-font-display-weight);
+  letter-spacing: var(--sumi-font-display-tracking);
   text-transform: uppercase;
 }
 
