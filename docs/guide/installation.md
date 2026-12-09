@@ -159,7 +159,12 @@ fpm build --profile release
 ```
 
 fpm 0.13.0 or newer is required (`fpm.toml` uses the `[features]` table). fpm builds the library (and fetches its
-dependencies); the test programs are built with CMake or FoBiS.py.
+dependencies); the test programs are built with CMake or FoBiS.py. Choose the compiler with `--compiler` (`gfortran`,
+`ifx`, ...); `fpm.toml` lists the other profiles and features. To install the library into a prefix of your choice:
+
+```bash
+fpm install --compiler gfortran --profile release --prefix /target_path
+```
 
 ## Optional zlib compression
 

@@ -110,7 +110,7 @@ export default withMermaid({
     },
   },
   themeConfig: {
-    logo: { light: '/logo.svg', dark: '/logo-dark.svg', alt: 'VTKFortran' },
+    logo: { light: '/logo-nav.svg', dark: '/logo-nav-dark.svg', alt: 'VTKFortran' },
     siteTitle: 'VTKFortran',
     nav: [
       { text: 'Start here', link: '/guide/', activeMatch: '^/guide/(index|installation)' },

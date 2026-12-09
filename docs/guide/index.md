@@ -23,4 +23,4 @@ Fortran remains the language of choice for high-performance scientific computing
 
 VTKFortran is written by Stefano Zaghi ([@szaghi](https://github.com/szaghi)) and its contributors, see
 [Contributing](contributing). It is multi-licensed, GPL v3 for FOSS projects and BSD 2-Clause, BSD 3-Clause or MIT for
-closed source and commercial ones, see [Copyrights](/#copyrights).
+closed source and commercial ones, see [License](/#license).
