@@ -12,6 +12,8 @@ apt_packages       = zlib1g-dev libhdf5-dev
 toolchain          = linux-gnu
 toolchain_packages = libhdf5-dev
 docs_examples      = docs/examples
+# LFortran, by the Matrix workflow (scripts/ci/matrix.sh; the LFortran CI of the ecosystem, ~/fortran/lfortran-ci.md)
+matrix             = linux-lfortran
 fpm                = true
 skip               = docs/guide/contributing.md
 
@@ -31,6 +33,7 @@ modes = shared-gnu static-gnu static-gnu-zlib tests-gnu
         static-gnu-hdf5-mpi tests-gnu-debug-hdf5-mpi
         shared-intel static-intel tests-intel
         shared-intel-debug static-intel-debug tests-intel-debug
+        static-lfortran tests-lfortran
 
 # The HDF5 modes (VTKHDF) link the HDF5 C library, nothing else of HDF5 (no Fortran modules): $HDF5_LIB is its
 # directory, $HDF5_EXT the libraries to link. The default varset is Ubuntu's libhdf5-dev (serial), as the CI; add a
@@ -65,6 +68,8 @@ $CSHARED_INT = -cpp -c -fpic -assume realloc_lhs -recursive
 $LSHARED     = -shared
 $CSTATIC_GNU = -cpp -c -frealloc-lhs
 $CSTATIC_INT = -cpp -c -assume realloc_lhs -recursive
+# LFortran does not preprocess .F90 by itself (--cpp) and reallocates on assignment only with --realloc-lhs-arrays
+$CSTATIC_LF  = -c --cpp --realloc-lhs-arrays
 $DEBUG_GNU   = -O0 -no-pie -g3 -Warray-bounds -Wcharacter-truncation -Wline-truncation -Wimplicit-interface -Wimplicit-procedure -Wunderflow -Wuninitialized -fcheck=all -ffree-line-length-132 -fimplicit-none -fbacktrace -fdump-core -finit-real=nan
 $DEBUG_INT   = -O0 -check arg_temp_created -check format -check assume -check format -check output_conversion -check pointers -check stack -debug all -warn all -extend-source 132 -traceback
 $OPTIMIZE    = -O2
@@ -192,6 +197,17 @@ mklib     = static
 template  = template-static-intel-debug
 build_dir = exe
 
+[static-lfortran]
+template  = template-static-lfortran
+target    = src/lib/vtk_fortran.f90
+build_dir = ./static/
+output    = libvtkfortran.a
+mklib     = static
+
+[tests-lfortran]
+template  = template-static-lfortran
+build_dir = exe
+
 #templates
 [template-shared-gnu]
 compiler     = gnu
@@ -209,6 +225,19 @@ jobs         = 10
 [template-static-gnu]
 compiler     = gnu
 cflags       = $CSTATIC_GNU $OPTIMIZE
+lflags       = $OPTIMIZE
+mod_dir      = ./mod/
+obj_dir      = ./obj/
+src          = ./src/
+exclude_dirs = $EXDIRS src/mpi/
+colors       = True
+quiet        = False
+log          = True
+jobs         = 10
+
+[template-static-lfortran]
+compiler     = lfortran
+cflags       = $CSTATIC_LF $OPTIMIZE
 lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/

@@ -68,6 +68,8 @@ the `gnu-16.2` image (gfortran 16.2, Open MPI 5.0.11, HDF5 2.3.0 parallel with d
 `toolchain_packages = libhdf5-dev` installed first (the `!hdf5` examples); `hdf5.yml` (project-owned) builds with HDF5
 and MPI there too. No older toolchain or HDF5 is tested (fortran-toolchains #2 rule 3). On a fresh runner:
 `install.yml` (`apt_packages`).
+`matrix.yml` (`matrix = linux-lfortran`) runs `scripts/ci/matrix.sh` with LFortran (mode `tests-lfortran`), non-blocking:
+judged against `scripts/ci/lfortran-known-failures.txt`, always exit 0; its header names the LFortran bugs in the way.
 
 ## Architecture
 
