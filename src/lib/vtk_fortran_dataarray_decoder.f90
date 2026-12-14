@@ -217,6 +217,7 @@ contains
   integer(I1P)                           :: b(8)      !< Bytes of a value.
   integer(I4P)                           :: iostat    !< IO status.
   logical                                :: negative  !< A sign alone before the value is a minus.
+  logical                                :: is_big    !< A UInt64 value above huge(I8P), its bits in vi.
 
   error = 6
   allocate(bytes(1:0))
@@ -246,10 +247,13 @@ contains
         b = transfer(vr, b)
       endif
     case default
-      read(text(s:e), *, iostat=iostat) vi
-      if (iostat /= 0) then
-        if (data_type /= 'UInt64') return
-        if (.not.uint64_bits(text(s:e), vi)) return
+      ! a UInt64 above huge(I8P) first: whether reading an out-of-range integer is an error is processor dependent
+      ! (F2023 12.11.1; gfortran reports it, LFortran saturates to huge(I8P))
+      is_big = .false.
+      if (data_type == 'UInt64') is_big = uint64_bits(text(s:e), vi)
+      if (.not.is_big) then
+        read(text(s:e), *, iostat=iostat) vi
+        if (iostat /= 0) return
       endif
       if (negative) vi = -vi
       b = transfer(vi, b) ! the low bytes come first (little endian)
