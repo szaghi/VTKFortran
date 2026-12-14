@@ -10,7 +10,8 @@
 # regression and a passing one is fixed. Any other family exits with the real status of the build and of the tests.
 # LFortran is non-blocking until it builds the tests: at 0.69.0-1421-g4c7b34fa2 every program that uses the library
 # fails (lfortran/lfortran#19135, the length of a deferred-length character ALLOCATE regenerated from the .mod file, and
-# an array constructor of a CLASS(*) character selector); behind them see scripts/ci/lfortran-known-failures.txt.
+# an array constructor of a CLASS(*) character selector, lfortran#20748); behind them see
+# scripts/ci/lfortran-known-failures.txt.
 set -uo pipefail
 
 NONBLOCKING_FAMILIES="lfortran"

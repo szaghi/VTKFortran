@@ -5,11 +5,11 @@
 # default mode every program generates the library's code, and two modules fail there:
 # - vtk_fortran_pvd_file: `allocate(character(len=maxval([0_I4P, self%series_text(2,:)])) :: file(1:n))`, the length
 #   regenerated from the .mod file: "Cannot extract the ABI of ASR::exprType::68" (ArrayConstructor), lfortran#19135;
-# - the XML and VTKHDF writers: `[x]` of a CLASS(*) selector in TYPE IS (CHARACTER(*)) fails LLVM verification (new
-#   LFortran issue, drafted).
+# - the XML and VTKHDF writers: `[x]` of a CLASS(*) selector in TYPE IS (CHARACTER(*)) fails LLVM verification
+#   (lfortran#20748).
 # CI reports the build failure.
 #
 # Measured behind them in a scratch copy (both statements rewritten or removed), against gfortran 16.2 on the same copy:
-# 42/45 against 44/45. Beyond the removed string FieldData (both fail) and the rewritten length (write_pvd: wrong
-# bounds, lfortran#19135 again), one test fails on LFortran only:
-vtk_fortran_read  vtkfortran-portability  UInt64 above huge read with iostat 0 (I/O errors are processor dependent, F2023 12.11.1); ComponentName lost: a function undefining self%... with self%format_ch in the same statement (F2023 10.1.4) that LFortran also invokes twice in a concatenation
+# beyond the removed string FieldData (both fail) and the rewritten length (write_pvd: wrong bounds, lfortran#19135
+# again), every test passes, vtk_fortran_read included since the ASCII UInt64 read and the ComponentName attributes
+# no longer rely on processor-dependent behaviour (it failed on LFortran before), so this list is empty.
