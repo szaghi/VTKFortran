@@ -458,22 +458,26 @@ contains
    character(len=:), allocatable                    :: data_type_           !< Type of dataarray, actually written.
    character(len=:), allocatable                    :: tag_name             !< Element name, actually written.
    character(len=:), allocatable                    :: count                !< Components (or tuples) count, actually written.
+   character(len=:), allocatable                    :: names_attributes     !< ComponentName<i> attributes, if any.
 
    if (.not.self%is_table_column(data_name)) return
    call self%dataarray_tag_overrides(data_type=data_type, number_of_components=number_of_components, &
                                      tag_name=tag_name, data_type_=data_type_, count=count)
+   ! taken before the tag text: the function forgets the names (it undefines part of self), and self%format_ch is in
+   ! that statement (F2023 10.1.4)
+   names_attributes = self%component_names_attributes()
    is_tuples_ = .false.
    if (present(is_tuples)) is_tuples_ = is_tuples
    if (is_tuples_) then
       tag_attributes = 'type="'//data_type_//             &
         components_of(number_of_components)//'" NumberOfTuples="'//count// &
         '" Name="'//attr_text(data_name)//                          &
-        self%component_names_attributes()//'" format="'//self%format_ch//'"'
+        names_attributes//'" format="'//self%format_ch//'"'
    else
       tag_attributes = 'type="'//data_type_//                 &
         '" NumberOfComponents="'//count// &
         '" Name="'//attr_text(data_name)//                              &
-        self%component_names_attributes()//'" format="'//self%format_ch//'"'
+        names_attributes//'" format="'//self%format_ch//'"'
    endif
    ! content streamed as is between start and end tags: no copy of it (issue #70)
    call self%write_tag(name=tag_name, attributes=tag_attributes%chars(), content=data_content)
@@ -491,23 +495,27 @@ contains
    character(len=:), allocatable                    :: data_type_           !< Type of dataarray, actually written.
    character(len=:), allocatable                    :: tag_name             !< Element name, actually written.
    character(len=:), allocatable                    :: count                !< Components (or tuples) count, actually written.
+   character(len=:), allocatable                    :: names_attributes     !< ComponentName<i> attributes, if any.
 
    if (.not.self%is_table_column(data_name)) return
    call self%dataarray_tag_overrides(data_type=data_type, number_of_components=number_of_components, &
                                      tag_name=tag_name, data_type_=data_type_, count=count)
+   ! taken before the tag text: the function forgets the names (it undefines part of self), and self%format_ch is in
+   ! that statement (F2023 10.1.4)
+   names_attributes = self%component_names_attributes()
    is_tuples_ = .false.
    if (present(is_tuples)) is_tuples_ = is_tuples
    if (is_tuples_) then
       tag_attributes =  'type="'//data_type_//            &
         components_of(number_of_components)//'" NumberOfTuples="'//count// &
         '" Name="'//attr_text(data_name)//                          &
-        self%component_names_attributes()//'" format="'//self%format_ch// &
+        names_attributes//'" format="'//self%format_ch// &
         '" offset="'//trim(str(self%ioffset, .true.))//'"'
    else
       tag_attributes = 'type="'//data_type_//                 &
         '" NumberOfComponents="'//count// &
         '" Name="'//attr_text(data_name)//                              &
-        self%component_names_attributes()//'" format="'//self%format_ch// &
+        names_attributes//'" format="'//self%format_ch// &
         '" offset="'//trim(str(self%ioffset, .true.))//'"'
    endif
    call self%write_self_closing_tag(name=tag_name, attributes=tag_attributes%chars())
