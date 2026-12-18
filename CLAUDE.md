@@ -63,13 +63,15 @@ default, `icx`, is often missing). CI: job `hdf5-mpi` of `hdf5.yml` in the toolc
 
 VTKHDF on HDFor (pure Fortran, no HDF5 library; szaghi/HDFor#4 step 2.8, in progress): FoBiS modes `static-gnu-hdfor`,
 `tests-gnu-hdfor`, `tests-gnu-debug-hdfor`, `static-gnu-hdfor-mpi`, `tests-gnu-debug-hdfor-mpi` build
-`src/lib/vtk_fortran_hdf5_hdfor.F90` (+ its `.INC` templates of each kind) in place of `vtk_fortran_hdf5.F90` (every other
-mode excludes the port: `exclude = vtk_fortran_hdf5_hdfor.F90`), with the sources of HDFor from `$HDFOR_SRC`
-(`../HDFor/src`, a sibling checkout) and `ext_libs = z` (zlib for the XML formats only). Identifiers are slots of a table
+`src/hdfor/vtk_fortran_hdf5_hdfor.F90` (+ its `.INC` templates of each kind) in place of `vtk_fortran_hdf5.F90` (every other
+mode excludes the port: `exclude_dirs = ... src/hdfor/`; fpm builds `src/lib/` only: the port must stay out of it, or fpm
+refuses the two modules of one name), with HDFor a fetched dependency (`src/third_party/HDFor`, `:: branch=main`; its
+tests, tools, benchmarks, docs and scripts excluded, every other mode excludes it whole) and `ext_libs = z` (zlib for the XML formats
+only). Identifiers are slots of a table
 (file + path); growing datasets are HDFor's declared ones (`max_dims`, `chunk_dims` from `chunk_bytes`); with `comm` the
 datasets are shared, each rank its rows via extend + a collective box write. `scripts/h5compare.py` compares two files
-value by value with h5py (no local h5diff reads deflate). HDFor reads no unsigned integers (its D6): reading `Types` etc.
-fails until D6 is decided.
+value by value with h5py (no local h5diff reads deflate). HDFor reads unsigned integers into the next wider kind (its D6,
+step 3.1); `kind_of` names them `U1P`..`U8P`, which the port maps to VTK's UInt types.
 
 CI toolchain: every scaffold workflow is a thin caller of a reusable workflow of `szaghi/fortran-toolchains` pinned at
 `@v1` (repo `~/fortran/fortran-toolchains`), rendered from the `fobos` `[scaffold]` section: `toolchain = linux-gnu` is

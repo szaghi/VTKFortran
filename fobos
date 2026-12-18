@@ -24,6 +24,7 @@ FACE       = https://github.com/szaghi/FACE
 FoXy       = https://github.com/szaghi/FoXy
 PENF       = https://github.com/szaghi/PENF
 StringiFor = https://github.com/szaghi/StringiFor
+HDFor      = https://github.com/szaghi/HDFor :: branch=main
 
 [modes]
 modes = shared-gnu static-gnu static-gnu-zlib tests-gnu
@@ -45,8 +46,10 @@ modes = shared-gnu static-gnu static-gnu-zlib tests-gnu
 # ($HDF5_INC, for the C source src/mpi/vtk_fortran_mpi.c, excluded by the other modes: they need no C compiler), and
 # the MPI compilers (mpifort, mpicc), e.g. Ubuntu's libhdf5-openmpi-dev:
 #   fobis build --mode tests-gnu-debug-hdf5-mpi --varset ubuntu-openmpi
-# The HDFor modes (VTKHDF without the HDF5 library, szaghi/HDFor#4 step 2.8) compile src/lib/vtk_fortran_hdf5_hdfor.F90 in
-# place of vtk_fortran_hdf5.F90, with the sources of HDFor ($HDFOR_SRC: a checkout of HDFor next to this one by default);
+# The HDFor modes (VTKHDF without the HDF5 library, szaghi/HDFor#4 step 2.8) compile src/hdfor/vtk_fortran_hdf5_hdfor.F90
+# in place of vtk_fortran_hdf5.F90 (the other modes exclude src/hdfor/; fpm builds src/lib/ only and never sees it), with
+# the library of HDFor, a dependency fetched into src/third_party/HDFor (its tests, tools, benchmarks, docs, scripts excluded; the
+# other modes exclude it whole; to build against a checkout of your own, clone it there in place of the fetched one);
 # the MPI ones (VTKFORTRAN_USE_MPI) its MPI-IO store too, and need no C compiler:
 #   fobis build --mode tests-gnu-debug-hdfor
 #   fobis build --mode tests-gnu-debug-hdfor-mpi
@@ -70,7 +73,6 @@ $HDF5_INC = /opt/hdf5/include
 $HDF5_EXT = hdf5 z dl m
 
 [common-variables]
-$HDFOR_SRC   = ../HDFor/src
 $CSHARED_GNU = -cpp -c -fPIC -frealloc-lhs
 $CSHARED_INT = -cpp -c -fpic -assume realloc_lhs -recursive
 $LSHARED     = -shared
@@ -98,6 +100,14 @@ $EXDIRS      = src/pre-lib/
                PENF/scripts/
                StringiFor/scripts/
                FoXy/benchmarks/
+               HDFor/src/tests/
+               HDFor/src/tests_mpi/
+               HDFor/src/tools/
+               HDFor/src/bench/
+               HDFor/src/bench_mpi/
+               HDFor/src/third_party/
+               HDFor/docs/
+               HDFor/scripts/
 
 # main modes
 [shared-gnu]
@@ -255,8 +265,7 @@ lflags       = $LSHARED $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -269,8 +278,7 @@ lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -283,8 +291,7 @@ lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -297,8 +304,7 @@ lflags       = $LSHARED $DEBUG_GNU
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -311,8 +317,7 @@ lflags       = $DEBUG_GNU
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -326,8 +331,7 @@ ext_libs     = z
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -342,8 +346,7 @@ ext_libs     = $HDF5_EXT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -358,8 +361,7 @@ ext_libs     = $HDF5_EXT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -377,8 +379,7 @@ ext_libs     = $HDF5_EXT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -396,8 +397,7 @@ ext_libs     = $HDF5_EXT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -409,7 +409,7 @@ cflags       = $CSTATIC_GNU $OPTIMIZE -DVTKFORTRAN_USE_ZLIB -DVTKFORTRAN_USE_HDF
 lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
-src          = ./src/ $HDFOR_SRC/lib/
+src          = ./src/
 exclude_dirs = $EXDIRS src/mpi/
 exclude      = vtk_fortran_hdf5.F90
 ext_libs     = z
@@ -424,7 +424,7 @@ cflags       = $CSTATIC_GNU $DEBUG_GNU -DVTKFORTRAN_USE_ZLIB -DVTKFORTRAN_USE_HD
 lflags       = $DEBUG_GNU
 mod_dir      = ./mod/
 obj_dir      = ./obj/
-src          = ./src/ $HDFOR_SRC/lib/
+src          = ./src/
 exclude_dirs = $EXDIRS src/mpi/
 exclude      = vtk_fortran_hdf5.F90
 ext_libs     = z
@@ -440,7 +440,7 @@ cflags       = $CSTATIC_GNU $OPTIMIZE -DVTKFORTRAN_USE_ZLIB -DVTKFORTRAN_USE_HDF
 lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
-src          = ./src/ $HDFOR_SRC/lib/ $HDFOR_SRC/mpi/
+src          = ./src/
 exclude_dirs = $EXDIRS
 exclude      = vtk_fortran_hdf5.F90 vtk_fortran_mpi.c
 ext_libs     = z
@@ -456,7 +456,7 @@ cflags       = $CSTATIC_GNU $DEBUG_GNU -DVTKFORTRAN_USE_ZLIB -DVTKFORTRAN_USE_HD
 lflags       = $DEBUG_GNU
 mod_dir      = ./mod/
 obj_dir      = ./obj/
-src          = ./src/ $HDFOR_SRC/lib/ $HDFOR_SRC/mpi/
+src          = ./src/
 exclude_dirs = $EXDIRS
 exclude      = vtk_fortran_hdf5.F90 vtk_fortran_mpi.c
 ext_libs     = z
@@ -473,8 +473,7 @@ ext_libs     = z
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -488,8 +487,7 @@ lflags       = $LSHARED $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -503,8 +501,7 @@ lflags       = $OPTIMIZE
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -518,8 +515,7 @@ lflags       = $LSHARED $DEBUG_INT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
@@ -533,8 +529,7 @@ lflags       = $DEBUG_INT
 mod_dir      = ./mod/
 obj_dir      = ./obj/
 src          = ./src/
-exclude_dirs = $EXDIRS src/mpi/
-exclude      = vtk_fortran_hdf5_hdfor.F90
+exclude_dirs = $EXDIRS src/mpi/ src/hdfor/ third_party/HDFor/
 colors       = True
 quiet        = False
 log          = True
