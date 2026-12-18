@@ -848,6 +848,11 @@ contains
   case('I4P') ; error = bytes_I4P(files(s)%f, path, dims, first, bytes)
   case('I2P') ; error = bytes_I2P(files(s)%f, path, dims, first, bytes)
   case('I1P') ; error = bytes_I1P(files(s)%f, path, dims, first, bytes)
+  ! unsigned integers (HDFor#4 D6): read into the next wider kind, then the bytes of their own width (little-endian)
+  case('U1P') ; error = bytes_I2P(files(s)%f, path, dims, first, bytes) ; if (error == 0_I4P) bytes = narrowed(bytes, 2, 1)
+  case('U2P') ; error = bytes_I4P(files(s)%f, path, dims, first, bytes) ; if (error == 0_I4P) bytes = narrowed(bytes, 4, 2)
+  case('U4P') ; error = bytes_I8P(files(s)%f, path, dims, first, bytes) ; if (error == 0_I4P) bytes = narrowed(bytes, 8, 4)
+  case('U8P') ; error = bytes_I8P(files(s)%f, path, dims, first, bytes) ! a value above huge(I8P) is an error
   case('text')
     call files(s)%f%read_allocatable(path, texts, e)
     if (e%failed()) return
@@ -856,7 +861,7 @@ contains
       bytes = [bytes, transfer(without_nul(trim(texts(k))), [0_I1P]), 0_I1P]
     enddo
     error = 0_I4P
-  case default ! a kind HDFor does not read (unsigned integers: #4 D6)
+  case default ! a kind HDFor does not read
     return
   endselect
 #else
@@ -1366,10 +1371,28 @@ contains
   case('I4P') ; data_type = 'Int32'
   case('I2P') ; data_type = 'Int16'
   case('I1P') ; data_type = 'Int8'
+  case('U8P') ; data_type = 'UInt64'
+  case('U4P') ; data_type = 'UInt32'
+  case('U2P') ; data_type = 'UInt16'
+  case('U1P') ; data_type = 'UInt8'
   case('text') ; data_type = 'String'
   case default ; data_type = ''
   endselect
   endfunction vtk_type
+
+  pure function narrowed(bytes, from, to) result(kept)
+  !< The bytes of values of `from` bytes each, little-endian, kept to the `to` lower ones of each.
+  integer(I1P), intent(in)  :: bytes(:) !< The values.
+  integer,      intent(in)  :: from     !< Bytes of each.
+  integer,      intent(in)  :: to       !< Bytes kept of each.
+  integer(I1P), allocatable :: kept(:)  !< The bytes kept.
+  integer                   :: k        !< Counter.
+
+  allocate(kept(size(bytes) / from * to))
+  do k = 1, size(bytes) / from
+    kept((k-1)*to+1:k*to) = bytes((k-1)*from+1:(k-1)*from+to)
+  enddo
+  endfunction narrowed
 
   pure function without_nul(text) result(cut)
   !< A text up to its first NUL.

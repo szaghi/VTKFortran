@@ -261,8 +261,8 @@
   n = product(dims)
   kind_ = files(s)%f%kind_of(path, e)
   if (e%failed()) return
-  ! converted to the kind of the dataset; unsigned integers (HDFor reads them not, #4 D6) are appended as they were written
-  if (trim(kind_) /= KIND_NAME .and. trim(kind_) /= 'unsigned') then
+  ! converted to the kind of the dataset; unsigned integers (U1P to U8P) are appended as they were written, their bits
+  if (trim(kind_) /= KIND_NAME .and. kind_(1:1) /= 'U') then
     if (n > 0_I8P) then
       call c_f_pointer(c_loc(x), p1, [n])
     else
