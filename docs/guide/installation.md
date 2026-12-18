@@ -256,3 +256,22 @@ source).
 
 **fpm**: not supported (the C source, outside `src/lib`, needs the macro and the HDF5 headers).
 
+### VTKHDF without the HDF5 library: HDFor
+
+[HDFor](https://github.com/szaghi/HDFor) reads and writes HDF5 files in pure Fortran. The FoBiS.py modes `*-hdfor` build
+`format='vtkhdf'` on it, with no HDF5 library: `src/lib/vtk_fortran_hdf5_hdfor.F90` takes the place of the C bindings
+(`vtk_fortran_hdf5.F90`), the same module and interface. The sources of HDFor are compiled with VTKFortran's, from a
+checkout of HDFor next to this one (`$HDFOR_SRC` in the fobos file, `../HDFor/src` by default); its MPI-IO store with the
+`-mpi` modes, which need `mpi_f08` and no C compiler:
+
+```shell
+git clone https://github.com/szaghi/HDFor ../HDFor
+fobis build --mode tests-gnu-debug-hdfor
+fobis build --mode tests-gnu-debug-hdfor-mpi
+```
+
+Being ported (szaghi/HDFor#4, step 2.8): the files written are those of the HDF5 library, compared value by value
+(`scripts/h5compare.py`); HDFor does not read unsigned integers yet (a decision of its plan, D6), so reading back the
+`Types` of an UnstructuredGrid, an unsigned array or the descriptors of a HyperTreeGrid fails; deflated datasets are not
+written by several ranks (`h5_parallel_filters_available` is false).
+
